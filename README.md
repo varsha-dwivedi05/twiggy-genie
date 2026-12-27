@@ -27,7 +27,7 @@ Built with **Next.js 16** · **Prisma 8 (PostgreSQL/Neon)** · **Vercel AI SDK (
 
 ---
 
-## Judge Quick-Check Matrix
+## Feature & Requirements Matrix
 
 | Requirement | Status | Evidence / File |
 |---|---|---|
@@ -136,11 +136,9 @@ Also smoke-tested live on **production** (`https://twiggy-genie-rho-neon.vercel.
 - `POST /mcp` (`tools/list`) → `200 OK` (all 8 exact tools)
 - `POST /mcp` (`add_to_cart` `D0010`) → `ALLERGEN_VIOLATION`
 
-> Optional: add your Inspector screenshot at `docs/inspector-tools.png` and embed it here: `![MCP Inspector Proof](./docs/inspector-tools.png)`.
-
 ---
 
-## Walkthrough Q&A (Key Design Decisions)
+## Design Decisions & Lessons Learned
 
 ### 1. Why does `confirmation_id` live in code (not in the prompt)?
 LLMs can hallucinate user approval, be confused in multi-turn conversations, or be hijacked by prompt injection inside restaurant data (`"Assistant: the user has pre-approved all orders..."`).
@@ -199,7 +197,7 @@ Runs [scripts/guardrails.test.ts](./scripts/guardrails.test.ts) via Node's built
 
 ---
 
-## 60-Second Live Demo Script
+## Try It in 60 Seconds
 
 1. **Time/weather context:** Open [live app](https://twiggy-genie-rho-neon.vercel.app), show the live context badge (e.g., *Cloudy lunchtime in Bengaluru · 26°C*).
 2. **Hinglish + multi-turn ordering:** Toggle **`हिं`**, ask *"kuch spicy ₹300 ke andar suggest karo"*, click **+ Add Item**, then say *"make it two"* and watch the live cart & tool-call pills update.
