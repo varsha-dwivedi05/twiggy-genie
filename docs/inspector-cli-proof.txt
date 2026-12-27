@@ -1,0 +1,59 @@
+# Twiggy Genie — MCP Inspector CLI Proof
+
+Endpoint: http://localhost:3000/mcp
+Transport: Streamable HTTP (JSON-RPC 2.0)
+Auth header: Authorization: Bearer usr_02dc8ace-d1a1-4f5a-a122-db77b6a1064d
+User profile: { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500 }
+
+---
+
+## 1. tools/list (all 8 exact tools)
+
+Command:
+  npx @modelcontextprotocol/inspector --cli http://localhost:3000/mcp --transport http --header "Authorization: Bearer <token>" --method tools/list
+
+Output:
+  1. search_restaurants — Search open restaurants by cuisine, city, veg, maxPrice, minRating, maxEta. ETA = prep + travel.
+  2. get_menu           — Get dishes for a restaurant with safety flags for this user.
+  3. add_to_cart        — Add dish to cart. Hard-rejects allergens, diet violations, and closed restaurants.
+  4. view_cart          — View current cart with totals.
+  5. preview_order      — Validate cart and return a single-use confirmation_id. Set ackHighValue=true only after user confirms orders above ₹2,000.
+  6. place_order        — Place order using confirmation_id from preview_order.
+  7. track_order        — Track order status with simulated lifecycle.
+  8. cancel_order       — Cancel order before it is preparing.
+
+---
+
+## 2. Guardrail rejection: allergen trap (D0010 — Lemon Rice with peanut)
+
+Command:
+  npx @modelcontextprotocol/inspector --cli http://localhost:3000/mcp --transport http --header "Authorization: Bearer <token>" --method tools/call --tool-name add_to_cart --tool-arg dishId=D0010 --tool-arg qty=1
+
+Output:
+  {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"error\":{\"code\":\"ALLERGEN_VIOLATION\",\"message\":\"Dish contains peanut\",\"details\":{\"allergen\":\"peanut\"}}}"
+      }
+    ],
+    "isError": false
+  }
+
+---
+
+## 3. Confirmation guardrail: fake confirmation_id
+
+Command:
+  npx @modelcontextprotocol/inspector --cli http://localhost:3000/mcp --transport http --header "Authorization: Bearer <token>" --method tools/call --tool-name place_order --tool-arg confirmation_id=conf_fake_proof
+
+Output:
+  {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"error\":{\"code\":\"CONFIRMATION_INVALID\",\"message\":\"Invalid confirmation id\"}}"
+      }
+    ],
+    "isError": false
+  }

@@ -1,0 +1,97 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model User {
+  id            String   @id @onCreate(cuid(2))
+  email         String?  @unique
+  passwordHash  String?
+  name          String?
+  address       String?
+  city          String
+  lat           Float?
+  lng           Float?
+  diet          String
+  allergens     String[]
+  budget        Int      @default(500)
+  createdAt     DateTime @default(now())
+  carts         Cart[]
+  orders        Order[]
+  confirmations Confirmation[]
+}
+
+model Restaurant {
+  id              String @id
+  name            String
+  city            String
+  cuisine         String
+  description     String
+  descriptionSafe String
+  lat             Float
+  lng             Float
+  rating          Float
+  openHours       String
+  isOpen          Boolean @default(true)
+  priceBand       Int
+  dishes          Dish[]
+}
+
+model Dish {
+  id           String @id
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  name         String
+  vegType      String
+  jainFriendly Boolean
+  spiceLevel   Int
+  allergens    String[]
+  price        Int
+  prepMinutes  Int
+  rating       Float
+  cartItems    CartItem[]
+}
+
+model Cart {
+  id           String     @id @onCreate(cuid(2))
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  restaurantId String?
+  items        CartItem[]
+  createdAt    DateTime   @default(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model CartItem {
+  id     String @id @onCreate(cuid(2))
+  cartId String
+  cart   Cart   @relation(fields: [cartId], references: [id])
+  dishId String
+  dish   Dish   @relation(fields: [dishId], references: [id])
+  qty    Int    @default(1)
+}
+
+model Confirmation {
+  id        String    @id @onCreate(cuid(2))
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  cartHash  String
+  total     Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Order {
+  id           String   @id @onCreate(cuid(2))
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  restaurantId String
+  status       String   @default("PLACED")
+  total        Int
+  placedAt     DateTime @default(now())
+  etaMinutes   Int
+  items        Jsonb
+}
